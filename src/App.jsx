@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowDown,
   ArrowRight,
@@ -22,7 +23,15 @@ import {
   X,
   Youtube,
 } from 'lucide-react'
-import { collections, image, megaMenuItems, products } from './data/catalog'
+import {
+  categoryPages,
+  editorialCollections as collections,
+  getRelatedProducts,
+  image,
+  megaMenuItems,
+  products,
+} from './data/lifestyleCatalog'
+import CategoryPage from './pages/CategoryPage'
 import { formatPrice } from './utils/currency'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -44,8 +53,39 @@ const colorPalettes = {
   neutral: ['#d9d5ce', '#d5d0c6', '#8d8b85', '#b3b0a9', '#e4dfd5', '#a9a39a', '#f0eee8', '#c4c0b7'],
 }
 
+const colorLabels = {
+  '#0b0b0b': 'Black',
+  '#101010': 'Black',
+  '#111111': 'Black',
+  '#171816': 'Espresso',
+  '#171b20': 'Ink',
+  '#241b18': 'Chocolate',
+  '#2b1d18': 'Chocolate',
+  '#315eaf': 'Blue',
+  '#343434': 'Charcoal',
+  '#514638': 'Tobacco',
+  '#5c614b': 'Olive',
+  '#752333': 'Burgundy',
+  '#8b806f': 'Stone',
+  '#a9a39a': 'Stone',
+  '#b3b0a9': 'Silver',
+  '#c4c0b7': 'Bone',
+  '#c7a46a': 'Champagne',
+  '#c7cbd2': 'Silver',
+  '#d5d0c6': 'Bone',
+  '#d9d5ce': 'Bone',
+  '#e4dfd5': 'Cream',
+  '#e5d8c7': 'Cream',
+  '#f0eee8': 'Ivory',
+}
+
+const getColorLabel = (color, index = 0) =>
+  colorLabels[color?.toLowerCase()] || `Colour ${index + 1}`
+
 function App() {
   const prefersReducedMotion = useReducedMotion()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(true)
   const [loadProgress, setLoadProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
@@ -63,12 +103,35 @@ function App() {
   const [sortMode, setSortMode] = useState('featured')
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [quickViewSize, setQuickViewSize] = useState('')
+  const [quickViewColor, setQuickViewColor] = useState('')
+  const [quickViewImage, setQuickViewImage] = useState(0)
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterState, setNewsletterState] = useState('idle')
-  const [checkoutNote, setCheckoutNote] = useState('')
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [checkoutComplete, setCheckoutComplete] = useState(false)
+  const [checkoutTotal, setCheckoutTotal] = useState(0)
+  const [checkoutForm, setCheckoutForm] = useState({
+    email: '',
+    firstName: '',
+    lastName: '',
+    address: '',
+    city: '',
+    postalCode: '',
+    card: '',
+    expiry: '',
+    cvv: '',
+  })
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef(null)
   const megaCloseRef = useRef(null)
+  const categorySlug = location.pathname.startsWith('/collections/')
+    ? location.pathname.split('/')[2]
+    : null
+  const activeCategoryPage = categoryPages.find((page) => page.slug === categorySlug)
+  const quickViewImages = quickViewProduct
+    ? Object.values(quickViewProduct.images).filter(Boolean)
+    : []
+  const relatedProducts = quickViewProduct ? getRelatedProducts(quickViewProduct) : []
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
   const subtotal = cartItems.reduce(
@@ -151,8 +214,14 @@ function App() {
     setMegaMenuOpen(true)
   }
 
+  const navigateToCollection = (path) => {
+    closePanels()
+    navigate(path)
+  }
+
   const selectCatalog = (filter = {}) => {
     closePanels()
+    if (location.pathname !== '/') navigate('/')
     setCatalogFilter(filter.mode ? filter : { ...filter, mode: 'category' })
     setSizeFilter('all')
     setColorFilter('all')
@@ -167,7 +236,11 @@ function App() {
   }
 
   useEffect(() => {
-    if (quickViewProduct) setQuickViewSize(quickViewProduct.sizes[0])
+    if (quickViewProduct) {
+      setQuickViewSize(quickViewProduct.sizes[0])
+      setQuickViewColor(quickViewProduct.colors[0])
+      setQuickViewImage(0)
+    }
   }, [quickViewProduct])
 
   useEffect(() => () => {
@@ -197,9 +270,12 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.body.classList.toggle('is-locked', menuOpen || searchOpen || cartOpen || quickViewProduct)
+    document.body.classList.toggle(
+      'is-locked',
+      menuOpen || searchOpen || cartOpen || quickViewProduct || checkoutOpen,
+    )
     return () => document.body.classList.remove('is-locked')
-  }, [menuOpen, searchOpen, cartOpen, quickViewProduct])
+  }, [menuOpen, searchOpen, cartOpen, quickViewProduct, checkoutOpen])
 
   useEffect(() => {
     if (!searchOpen) return undefined
@@ -359,26 +435,32 @@ function App() {
     })
   }
 
-  const addToCart = (product, size = product.sizes?.[0] || 'OS') => {
+  const addToCart = (
+    product,
+    size = product.sizes?.[0] || 'OS',
+    color = product.colors?.[0] || '',
+  ) => {
     setCartItems((current) => {
-      const existing = current.find((item) => item.id === product.id && item.size === size)
+      const existing = current.find(
+        (item) => item.id === product.id && item.size === size && item.color === color,
+      )
       if (existing) {
         return current.map((item) =>
-          item.id === product.id && item.size === size
+          item.id === product.id && item.size === size && item.color === color
             ? { ...item, quantity: item.quantity + 1 }
             : item,
         )
       }
-      return [...current, { ...product, size, quantity: 1 }]
+      return [...current, { ...product, size, color, quantity: 1 }]
     })
     setCartOpen(true)
   }
 
-  const updateQuantity = (id, size, amount) => {
+  const updateQuantity = (id, size, color, amount) => {
     setCartItems((current) =>
       current
         .map((item) =>
-          item.id === id && item.size === size
+          item.id === id && item.size === size && item.color === color
             ? { ...item, quantity: Math.max(0, item.quantity + amount) }
             : item,
         )
@@ -399,6 +481,25 @@ function App() {
     if (!newsletterEmail.trim()) return
     setNewsletterState('success')
     setNewsletterEmail('')
+  }
+
+  const openCheckout = () => {
+    if (!cartItems.length) return
+    setCheckoutTotal(subtotal)
+    setCheckoutComplete(false)
+    setCartOpen(false)
+    setCheckoutOpen(true)
+  }
+
+  const updateCheckoutField = (field, value) => {
+    setCheckoutForm((current) => ({ ...current, [field]: value }))
+  }
+
+  const handleCheckoutSubmit = (event) => {
+    event.preventDefault()
+    setCheckoutTotal(subtotal)
+    setCartItems([])
+    setCheckoutComplete(true)
   }
 
   return (
@@ -548,10 +649,11 @@ function App() {
                       {group.links.map((link) => (
                         <a
                           key={link.label}
-                          href="#new-arrivals"
+                          href={link.path || '#new-arrivals'}
                           onClick={(event) => {
                             event.preventDefault()
-                            selectCatalog(link.filter)
+                            if (link.path) navigateToCollection(link.path)
+                            else selectCatalog(link.filter)
                           }}
                         >
                           <span>{link.label}</span>
@@ -563,10 +665,11 @@ function App() {
                 </div>
                 <a
                   className="mega-menu-feature"
-                  href="#new-arrivals"
+                  href={activeMenu.path || '#new-arrivals'}
                   onClick={(event) => {
                     event.preventDefault()
-                    selectCatalog(activeMenu.filter)
+                    if (activeMenu.path) navigateToCollection(activeMenu.path)
+                    else selectCatalog(activeMenu.filter)
                   }}
                 >
                   <img src={activeMenu.image} alt={`${activeMenu.label} editorial`} loading="lazy" />
@@ -594,10 +697,11 @@ function App() {
                 {megaMenuItems.map((item, index) => (
                   <motion.a
                     key={item.key}
-                    href="#new-arrivals"
+                    href={item.path || '#new-arrivals'}
                     onClick={(event) => {
                       event.preventDefault()
-                      selectCatalog(item.filter)
+                      if (item.path) navigateToCollection(item.path)
+                      else selectCatalog(item.filter)
                     }}
                     initial={{ opacity: 0, x: -24 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -619,6 +723,17 @@ function App() {
       </AnimatePresence>
 
       <main id="top">
+        {activeCategoryPage ? (
+          <CategoryPage
+            page={activeCategoryPage}
+            products={products}
+            wishlist={wishlist}
+            onToggleWishlist={toggleWishlist}
+            onQuickView={setQuickViewProduct}
+            onAddToCart={addToCart}
+          />
+        ) : (
+          <>
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-media">
             <img
@@ -721,6 +836,40 @@ function App() {
           <div className="rail-hint section-pad">
             <span><ChevronLeft size={15} /> Drag to explore <ChevronRight size={15} /></span>
             <span>04 / 04</span>
+          </div>
+        </section>
+
+        <section className="category-showcase section-pad" id="the-house">
+          <div className="section-heading category-showcase-heading">
+            <div>
+              <p className="eyebrow" data-reveal>The house / 03</p>
+              <h2 data-reveal>Four worlds.<br /><em>One language.</em></h2>
+            </div>
+            <p className="section-heading-note" data-reveal>Clothing, objects and atmosphere<br />for the whole day.</p>
+          </div>
+          <div className="category-showcase-grid">
+            {categoryPages.map((page, index) => (
+              <a
+                key={page.slug}
+                className="category-showcase-card"
+                href={`/collections/${page.slug}`}
+                style={{ '--category-accent': page.accent }}
+                onClick={(event) => {
+                  event.preventDefault()
+                  navigateToCollection(`/collections/${page.slug}`)
+                }}
+                data-reveal
+              >
+                <img src={page.image} alt={`${page.label} NOIR campaign`} loading="lazy" />
+                <div className="category-showcase-shade" />
+                <span className="category-showcase-index">0{index + 1}</span>
+                <div className="category-showcase-card-copy">
+                  <p>{page.eyebrow}</p>
+                  <h3>{page.label}</h3>
+                  <span>Enter the edit <ArrowRight size={14} strokeWidth={1.2} /></span>
+                </div>
+              </a>
+            ))}
           </div>
         </section>
 
@@ -902,6 +1051,8 @@ function App() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer className="site-footer section-pad">
@@ -963,8 +1114,36 @@ function App() {
                 <X size={18} strokeWidth={1.25} />
               </button>
               <div className="quick-view-media">
-                <img src={quickViewProduct.images.main} alt={quickViewProduct.name} />
-                <img src={quickViewProduct.images.lifestyle} alt="" />
+                <button
+                  type="button"
+                  className="quick-view-image-button"
+                  aria-label={`View image ${quickViewImage + 1} of ${quickViewImages.length}`}
+                  onClick={() => setQuickViewImage((current) => (current + 1) % quickViewImages.length)}
+                >
+                  <img src={quickViewImages[quickViewImage]} alt={quickViewProduct.name} />
+                </button>
+                <button
+                  type="button"
+                  className="quick-view-image-button"
+                  aria-label={`View image ${(quickViewImage + 1) % quickViewImages.length + 1} of ${quickViewImages.length}`}
+                  onClick={() => setQuickViewImage((current) => (current + 1) % quickViewImages.length)}
+                >
+                  <img src={quickViewImages[(quickViewImage + 1) % quickViewImages.length]} alt="" />
+                </button>
+                <div className="quick-view-thumbnails" aria-label="Product image gallery">
+                  {quickViewImages.map((source, index) => (
+                    <button
+                      type="button"
+                      className={quickViewImage === index ? 'is-selected' : ''}
+                      key={`${source}-${index}`}
+                      aria-label={`Select product image ${index + 1}`}
+                      aria-pressed={quickViewImage === index}
+                      onClick={() => setQuickViewImage(index)}
+                    >
+                      <img src={source} alt="" />
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="quick-view-copy">
                 <p className="eyebrow ink-eyebrow">{quickViewProduct.department} / {quickViewProduct.collection}</p>
@@ -976,9 +1155,22 @@ function App() {
                 <p className="quick-view-description">{quickViewProduct.description}</p>
                 <div className="quick-view-stock"><span className="stock-dot" /> {quickViewProduct.stock} units available</div>
                 <div className="quick-view-option">
-                  <div><span>Colour</span><small>Black / tonal</small></div>
+                  <div>
+                    <span>Colour</span>
+                    <small>{getColorLabel(quickViewColor)}</small>
+                  </div>
                   <div className="quick-view-swatches">
-                    {quickViewProduct.colors.map((color) => <span key={color} style={{ backgroundColor: color }} />)}
+                    {quickViewProduct.colors.map((color, index) => (
+                      <button
+                        type="button"
+                        key={color}
+                        className={quickViewColor === color ? 'is-selected' : ''}
+                        style={{ '--swatch-color': color }}
+                        aria-label={`Select ${getColorLabel(color, index)}`}
+                        aria-pressed={quickViewColor === color}
+                        onClick={() => setQuickViewColor(color)}
+                      />
+                    ))}
                   </div>
                 </div>
                 <div className="quick-view-option">
@@ -995,7 +1187,11 @@ function App() {
                   type="button"
                   className="quick-view-add"
                   onClick={() => {
-                    addToCart(quickViewProduct, quickViewSize || quickViewProduct.sizes[0])
+                    addToCart(
+                      quickViewProduct,
+                      quickViewSize || quickViewProduct.sizes[0],
+                      quickViewColor || quickViewProduct.colors[0],
+                    )
                     setQuickViewProduct(null)
                   }}
                 >
@@ -1003,6 +1199,28 @@ function App() {
                   <ArrowRight size={16} strokeWidth={1.25} />
                 </button>
                 <p className="quick-view-footnote">Free shipping over {formatPrice(12000)} · Easy returns within 14 days.</p>
+                {relatedProducts.length > 0 && (
+                  <div className="quick-view-related">
+                    <p className="eyebrow ink-eyebrow">Complete the edit</p>
+                    <div className="related-product-list">
+                      {relatedProducts.map((product) => (
+                        <button
+                          type="button"
+                          className="related-product"
+                          key={product.id}
+                          onClick={() => setQuickViewProduct(product)}
+                        >
+                          <img src={product.image} alt="" />
+                          <span>
+                            <b>{product.name}</b>
+                            <small>{formatPrice(product.price)}</small>
+                          </span>
+                          <ArrowRight size={13} strokeWidth={1.25} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.section>
           </motion.div>
@@ -1067,18 +1285,21 @@ function App() {
               </div>
               <div className="drawer-body">
                 {cartItems.length ? cartItems.map((item) => (
-                  <div className="cart-item" key={`${item.id}-${item.size}`}>
+                  <div className="cart-item" key={`${item.id}-${item.size}-${item.color}`}>
                     <img src={item.image} alt="" />
                     <div className="cart-item-info">
-                      <div><h3>{item.name}</h3><span>{item.category} · {item.size}</span></div>
+                      <div>
+                        <h3>{item.name}</h3>
+                        <span>{item.category} · {item.size} · {getColorLabel(item.color)}</span>
+                      </div>
                       <strong>{formatPrice(item.price * item.quantity)}</strong>
                       <div className="cart-item-bottom">
                         <div className="quantity">
-                          <button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.size, -1)}><Minus size={12} /></button>
+                          <button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.size, item.color, -1)}><Minus size={12} /></button>
                           <span>{item.quantity}</span>
-                          <button type="button" aria-label={`Increase ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.size, 1)}><Plus size={12} /></button>
+                          <button type="button" aria-label={`Increase ${item.name} quantity`} onClick={() => updateQuantity(item.id, item.size, item.color, 1)}><Plus size={12} /></button>
                         </div>
-                        <button type="button" className="remove-item" onClick={() => updateQuantity(item.id, item.size, -item.quantity)}>Remove</button>
+                        <button type="button" className="remove-item" onClick={() => updateQuantity(item.id, item.size, item.color, -item.quantity)}>Remove</button>
                       </div>
                     </div>
                   </div>
@@ -1093,12 +1314,136 @@ function App() {
               <div className="drawer-footer">
                 <div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
                 <p>Shipping calculated at checkout. Complimentary on orders over {formatPrice(12000)}.</p>
-                <button type="button" className="checkout-button" onClick={() => setCheckoutNote('Checkout is wired for the next release. Your selection is saved in this session.')}>
+                <button
+                  type="button"
+                  className="checkout-button"
+                  disabled={!cartItems.length}
+                  onClick={openCheckout}
+                >
                   <span>Proceed to checkout</span><ArrowRight size={16} strokeWidth={1.25} />
                 </button>
-                {checkoutNote && <p className="checkout-note" role="status">{checkoutNote}</p>}
               </div>
             </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {checkoutOpen && (
+          <motion.div
+            className="checkout-layer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <button className="drawer-backdrop" type="button" aria-label="Close checkout" onClick={() => setCheckoutOpen(false)} />
+            <motion.section
+              className="checkout-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="NOIR checkout"
+              initial={{ y: 25, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 15, opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
+            >
+              <div className="checkout-header">
+                <div>
+                  <p className="eyebrow ink-eyebrow">The final measure</p>
+                  <h2>{checkoutComplete ? 'Order received.' : 'Checkout.'}</h2>
+                </div>
+                <button type="button" aria-label="Close checkout" onClick={() => setCheckoutOpen(false)}>
+                  <X size={19} strokeWidth={1.25} />
+                </button>
+              </div>
+              {checkoutComplete ? (
+                <div className="checkout-success">
+                  <span className="checkout-success-mark">✓</span>
+                  <p className="eyebrow ink-eyebrow">Thank you / {formatPrice(checkoutTotal)}</p>
+                  <h3>Your order is<br /><em>in motion.</em></h3>
+                  <p>We have reserved your NOIR selection. A confirmation and tracking details will arrive at the email supplied.</p>
+                  <button type="button" className="checkout-return" onClick={() => setCheckoutOpen(false)}>
+                    Return to the house <ArrowRight size={15} strokeWidth={1.25} />
+                  </button>
+                </div>
+              ) : (
+                <form className="checkout-form" onSubmit={handleCheckoutSubmit}>
+                  <div className="checkout-fields">
+                    <fieldset>
+                      <legend>Contact</legend>
+                      <label>
+                        Email address
+                        <input type="email" required value={checkoutForm.email} onChange={(event) => updateCheckoutField('email', event.target.value)} />
+                      </label>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Delivery</legend>
+                      <div className="checkout-field-row">
+                        <label>
+                          First name
+                          <input required value={checkoutForm.firstName} onChange={(event) => updateCheckoutField('firstName', event.target.value)} />
+                        </label>
+                        <label>
+                          Last name
+                          <input required value={checkoutForm.lastName} onChange={(event) => updateCheckoutField('lastName', event.target.value)} />
+                        </label>
+                      </div>
+                      <label>
+                        Address
+                        <input required value={checkoutForm.address} onChange={(event) => updateCheckoutField('address', event.target.value)} />
+                      </label>
+                      <div className="checkout-field-row">
+                        <label>
+                          City
+                          <input required value={checkoutForm.city} onChange={(event) => updateCheckoutField('city', event.target.value)} />
+                        </label>
+                        <label>
+                          PIN code
+                          <input required inputMode="numeric" pattern="[0-9]{6}" value={checkoutForm.postalCode} onChange={(event) => updateCheckoutField('postalCode', event.target.value)} />
+                        </label>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Payment</legend>
+                      <label>
+                        Card number
+                        <input required inputMode="numeric" pattern="[0-9 ]{12,19}" placeholder="0000 0000 0000 0000" value={checkoutForm.card} onChange={(event) => updateCheckoutField('card', event.target.value)} />
+                      </label>
+                      <div className="checkout-field-row">
+                        <label>
+                          Expiry
+                          <input required placeholder="MM / YY" value={checkoutForm.expiry} onChange={(event) => updateCheckoutField('expiry', event.target.value)} />
+                        </label>
+                        <label>
+                          CVV
+                          <input required inputMode="numeric" pattern="[0-9]{3,4}" value={checkoutForm.cvv} onChange={(event) => updateCheckoutField('cvv', event.target.value)} />
+                        </label>
+                      </div>
+                    </fieldset>
+                  </div>
+                  <aside className="checkout-summary">
+                    <p className="eyebrow ink-eyebrow">Your selection</p>
+                    <div className="checkout-summary-items">
+                      {cartItems.map((item) => (
+                        <div key={`${item.id}-${item.size}-${item.color}`}>
+                          <span>{item.name} <small>× {item.quantity}</small></span>
+                          <strong>{formatPrice(item.price * item.quantity)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="checkout-summary-total">
+                      <span>Total</span>
+                      <strong>{formatPrice(subtotal)}</strong>
+                    </div>
+                    <button type="submit" className="checkout-button">
+                      <span>Place order</span><ArrowRight size={16} strokeWidth={1.25} />
+                    </button>
+                    <p>Secure checkout · Free shipping over {formatPrice(12000)}</p>
+                  </aside>
+                </form>
+              )}
+            </motion.section>
           </motion.div>
         )}
       </AnimatePresence>
