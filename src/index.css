@@ -2653,6 +2653,7 @@ img {
 }
 
 .quick-view-media {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;

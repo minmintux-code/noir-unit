@@ -209,7 +209,7 @@ export const products = [
     alternate: image('photo-1525966222134-fcfa99b8ae77'),
     back: image('photo-1542291026-7eec264c27ff'),
     detail: image('photo-1525966222134-fcfa99b8ae77', 1200),
-    lifestyle: image('photo-1528701800489-20be3c27d0b1'),
+    lifestyle: image('photo-1460353581641-37baddab0fa2'),
     tag: 'New footwear',
     featured: true,
   }),
@@ -229,7 +229,7 @@ export const products = [
     alternate: image('photo-1514327605112-b887c0e61c0a'),
     back: image('photo-1521369909029-2afed882baee'),
     detail: image('photo-1514327605112-b887c0e61c0a', 1200),
-    lifestyle: image('photo-1515886657613-9f3515b0c78f'),
+    lifestyle: image('photo-1534215754734-18e55d13e346'),
     tag: 'Core',
   }),
 ]

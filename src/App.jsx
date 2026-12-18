@@ -129,7 +129,7 @@ function App() {
     : null
   const activeCategoryPage = categoryPages.find((page) => page.slug === categorySlug)
   const quickViewImages = quickViewProduct
-    ? Object.values(quickViewProduct.images).filter(Boolean)
+    ? Array.from(new Set(Object.values(quickViewProduct.images).filter(Boolean)))
     : []
   const relatedProducts = quickViewProduct ? getRelatedProducts(quickViewProduct) : []
 
@@ -232,7 +232,7 @@ function App() {
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
         block: 'start',
       })
-    }, 30)
+    }, 150)
   }
 
   useEffect(() => {
@@ -268,6 +268,11 @@ function App() {
     handleScroll()
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  useEffect(() => {
+    if (location.hash) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname, location.hash])
 
   useEffect(() => {
     document.body.classList.toggle(
@@ -423,16 +428,24 @@ function App() {
     })
 
     return () => context.revert()
-  }, [isLoading, prefersReducedMotion])
+  }, [isLoading, location.pathname, prefersReducedMotion])
 
   const handleAnchor = (event, href) => {
     if (!href.startsWith('#')) return
     event.preventDefault()
     closePanels()
-    document.querySelector(href)?.scrollIntoView({
+    const scrollToTarget = () => document.querySelector(href)?.scrollIntoView({
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
       block: 'start',
     })
+
+    if (document.querySelector(href)) {
+      scrollToTarget()
+      return
+    }
+
+    navigate('/')
+    window.setTimeout(scrollToTarget, 180)
   }
 
   const addToCart = (
@@ -810,7 +823,7 @@ function App() {
               <p className="eyebrow" data-reveal>Explore the units / 02</p>
               <h2 data-reveal>Built in <em>chapters.</em></h2>
             </div>
-            <p className="section-heading-note" data-reveal>Four expressions of the same idea.<br />Drag to move through the units.</p>
+            <p className="section-heading-note" data-reveal>Five expressions of the same idea.<br />Drag to move through the units.</p>
           </div>
           <div className="collection-rail">
             {collections.map((collection) => (
@@ -835,14 +848,14 @@ function App() {
           </div>
           <div className="rail-hint section-pad">
             <span><ChevronLeft size={15} /> Drag to explore <ChevronRight size={15} /></span>
-            <span>04 / 04</span>
+            <span>{String(collections.length).padStart(2, '0')} / {String(collections.length).padStart(2, '0')}</span>
           </div>
         </section>
 
         <section className="category-showcase section-pad" id="the-house">
           <div className="section-heading category-showcase-heading">
             <div>
-              <p className="eyebrow" data-reveal>The house / 03</p>
+              <p className="eyebrow ink-eyebrow" data-reveal>The house / 03</p>
               <h2 data-reveal>Four worlds.<br /><em>One language.</em></h2>
             </div>
             <p className="section-heading-note" data-reveal>Clothing, objects and atmosphere<br />for the whole day.</p>
@@ -876,7 +889,7 @@ function App() {
         <section className="product-section section-pad" id="new-arrivals">
           <div className="section-heading products-heading">
             <div>
-              <p className="eyebrow ink-eyebrow" data-reveal>New arrivals / 03 — {catalogFilterLabel}</p>
+              <p className="eyebrow ink-eyebrow" data-reveal>New arrivals / 04 — {catalogFilterLabel}</p>
               <h2 data-reveal>The latest<br /><em>unit studies.</em></h2>
             </div>
             <button className="text-arrow-link dark-link catalog-reset" type="button" onClick={() => selectCatalog({ mode: 'all' })}>
@@ -993,7 +1006,7 @@ function App() {
             <span className="image-caption">Frame 04 / Archive study</span>
           </div>
           <div className="story-copy section-pad">
-            <p className="eyebrow" data-reveal>About the unit / 04</p>
+            <p className="eyebrow" data-reveal>About the unit / 05</p>
             <h2 data-reveal><LetterReveal text="Built" /><br /><em><LetterReveal text="different." /></em></h2>
             <p className="story-body" data-reveal>There is a clarity in less. NOIR UNIT treats clothing as architecture — balancing hard-wearing materials with a sense of ease, so every silhouette can carry its own atmosphere.</p>
             <a className="text-arrow-link light-link" href="#newsletter" onClick={(event) => handleAnchor(event, '#newsletter')}>
@@ -1021,7 +1034,7 @@ function App() {
 
         <section className="newsletter section-pad" id="newsletter">
           <div className="newsletter-top">
-            <p className="eyebrow ink-eyebrow" data-reveal>Stay close / 05</p>
+            <p className="eyebrow ink-eyebrow" data-reveal>Stay close / 06</p>
             <span data-reveal>N° / 001 — 2026</span>
           </div>
           <div className="newsletter-layout">
@@ -1065,9 +1078,10 @@ function App() {
           <div>
             <p className="footer-label">Shop</p>
             <a href="#new-arrivals" onClick={(event) => handleAnchor(event, '#new-arrivals')}>New arrivals</a>
-            <a href="#collections" onClick={(event) => handleAnchor(event, '#collections')}>Collections</a>
-            <a href="#new-arrivals" onClick={(event) => handleAnchor(event, '#new-arrivals')}>T-shirts</a>
-            <a href="#new-arrivals" onClick={(event) => handleAnchor(event, '#new-arrivals')}>Hoodies</a>
+            <a href="/collections/clothing" onClick={(event) => { event.preventDefault(); navigateToCollection('/collections/clothing') }}>Clothing</a>
+            <a href="/collections/footwear" onClick={(event) => { event.preventDefault(); navigateToCollection('/collections/footwear') }}>Footwear</a>
+            <a href="/collections/accessories" onClick={(event) => { event.preventDefault(); navigateToCollection('/collections/accessories') }}>Accessories</a>
+            <a href="/collections/lifestyle" onClick={(event) => { event.preventDefault(); navigateToCollection('/collections/lifestyle') }}>Lifestyle</a>
           </div>
           <div>
             <p className="footer-label">Support</p>
