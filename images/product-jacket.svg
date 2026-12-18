@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232323"/>
+      <stop offset="0.6" stop-color="#0c0c0c"/>
+      <stop offset="1" stop-color="#040404"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="#e9e6e0"/>
+  <ellipse cx="400" cy="830" rx="300" ry="55" fill="url(#shadow)"/>
+  <g>
+    <!-- sleeves -->
+    <path d="M300 250 L195 300 L150 620 L240 640 L298 380 Z" fill="url(#fabric)"/>
+    <path d="M500 250 L605 300 L650 620 L560 640 L502 380 Z" fill="url(#fabric)"/>
+    <!-- torso -->
+    <path d="M300 245 C350 220 450 220 500 245 L530 700 Q400 730 270 700 Z" fill="url(#fabric)"/>
+    <!-- collar -->
+    <path d="M330 240 L400 330 L470 240 Q400 215 330 240 Z" fill="#171717"/>
+    <path d="M330 240 L400 330 L470 240" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+    <!-- placket -->
+    <path d="M400 330 L400 700" stroke="#1e1e1e" stroke-width="3"/>
+    <!-- ribbed hem and cuffs -->
+    <rect x="272" y="694" width="256" height="24" fill="#161616"/>
+    <rect x="150" y="614" width="90" height="22" fill="#161616" transform="rotate(-6 195 625)"/>
+    <rect x="560" y="614" width="90" height="22" fill="#161616" transform="rotate(6 605 625)"/>
+    <!-- chest patch -->
+    <rect x="430" y="380" width="52" height="30" fill="none" stroke="#2c2c2c" stroke-width="3"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)"/>
+  <g fill="#111111" font-family="Arial, Helvetica, sans-serif" letter-spacing="4">
+    <text x="46" y="70" font-size="16" font-weight="700">NOIR®</text>
+    <text x="46" y="948" font-size="14">WOOL VARSITY — 004</text>
+    <text x="754" y="948" font-size="14" text-anchor="end">AW26</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#242424"/>
+      <stop offset="0.7" stop-color="#0d0d0d"/>
+      <stop offset="1" stop-color="#040404"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="#e9e6e0"/>
+  <ellipse cx="400" cy="880" rx="260" ry="50" fill="url(#shadow)"/>
+  <g>
+    <!-- waistband -->
+    <rect x="290" y="200" width="220" height="42" fill="#151515"/>
+    <!-- left leg -->
+    <path d="M292 240 L392 240 L392 800 Q340 815 292 800 Z" fill="url(#fabric)"/>
+    <!-- right leg -->
+    <path d="M408 240 L508 240 L508 800 Q460 815 408 800 Z" fill="url(#fabric)"/>
+    <!-- crotch shadow -->
+    <path d="M392 240 L408 240 L400 330 Z" fill="#050505"/>
+    <!-- cargo pockets -->
+    <rect x="300" y="430" width="70" height="86" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+    <rect x="440" y="430" width="70" height="86" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+    <path d="M300 448 L370 448 M440 448 L510 448" stroke="#2a2a2a" stroke-width="3"/>
+    <!-- seams -->
+    <path d="M330 270 L322 770 M470 270 L478 770" stroke="#1d1d1d" stroke-width="2"/>
+    <!-- drawcord -->
+    <path d="M380 210 Q400 250 420 210" fill="none" stroke="#2c2c2c" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)"/>
+  <g fill="#111111" font-family="Arial, Helvetica, sans-serif" letter-spacing="4">
+    <text x="46" y="70" font-size="16" font-weight="700">NOIR®</text>
+    <text x="46" y="948" font-size="14">WIDE CARGO — 003</text>
+    <text x="754" y="948" font-size="14" text-anchor="end">AW26</text>
+  </g>
+</svg>

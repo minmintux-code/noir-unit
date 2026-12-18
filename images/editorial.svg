@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1120" viewBox="0 0 900 1120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1a1a"/>
+      <stop offset="0.6" stop-color="#0a0a0a"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.3" cy="0.25" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.75"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0"/>
+    </filter>
+  </defs>
+  <rect width="900" height="1120" fill="url(#bg)"/>
+  <text x="450" y="760" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="760" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2" text-anchor="middle">01</text>
+  <rect width="900" height="1120" fill="url(#light)"/>
+  <rect width="900" height="1120" fill="url(#vig)"/>
+  <rect width="900" height="1120" filter="url(#grain)"/>
+  <rect x="36" y="36" width="828" height="1048" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+  <g fill="#ffffff" fill-opacity="0.35" font-family="Arial, Helvetica, sans-serif" letter-spacing="5">
+    <text x="64" y="88" font-size="14">NOIR® EDITORIAL</text>
+    <text x="836" y="88" font-size="14" text-anchor="end">AW26</text>
+    <text x="64" y="1064" font-size="14">THE LONG NIGHT EDIT</text>
+    <text x="836" y="1064" font-size="14" text-anchor="end">PLATE 01</text>
+  </g>
+</svg>

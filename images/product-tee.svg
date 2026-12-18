@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262626"/>
+      <stop offset="0.65" stop-color="#0e0e0e"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="#e9e6e0"/>
+  <ellipse cx="400" cy="800" rx="280" ry="55" fill="url(#shadow)"/>
+  <g>
+    <!-- sleeves -->
+    <path d="M300 270 L205 315 L170 470 L255 495 L300 380 Z" fill="url(#fabric)"/>
+    <path d="M500 270 L595 315 L630 470 L545 495 L500 380 Z" fill="url(#fabric)"/>
+    <!-- torso -->
+    <path d="M300 262 C350 240 450 240 500 262 L525 690 Q400 725 275 690 Z" fill="url(#fabric)"/>
+    <!-- neckline -->
+    <path d="M345 265 Q400 320 455 265" fill="none" stroke="#1c1c1c" stroke-width="10" stroke-linecap="round"/>
+    <!-- hem -->
+    <rect x="280" y="682" width="240" height="20" fill="#141414"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)"/>
+  <g fill="#111111" font-family="Arial, Helvetica, sans-serif" letter-spacing="4">
+    <text x="46" y="70" font-size="16" font-weight="700">NOIR®</text>
+    <text x="46" y="948" font-size="14">BOXY TEE — 002</text>
+    <text x="754" y="948" font-size="14" text-anchor="end">AW26</text>
+  </g>
+</svg>

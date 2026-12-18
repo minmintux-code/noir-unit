@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232323"/>
+      <stop offset="0.6" stop-color="#0d0d0d"/>
+      <stop offset="1" stop-color="#040404"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="#e9e6e0"/>
+  <ellipse cx="400" cy="830" rx="300" ry="60" fill="url(#shadow)"/>
+  <g>
+    <!-- sleeves -->
+    <path d="M300 260 L215 305 L150 590 L225 610 L298 380 Z" fill="url(#fabric)"/>
+    <path d="M500 260 L585 305 L650 590 L575 610 L502 380 Z" fill="url(#fabric)"/>
+    <!-- hood back -->
+    <path d="M315 235 Q400 130 485 235 Q465 300 400 305 Q335 300 315 235 Z" fill="#111111"/>
+    <!-- torso -->
+    <path d="M300 255 C345 232 455 232 500 255 L545 675 Q400 705 255 675 Z" fill="url(#fabric)"/>
+    <!-- hood front -->
+    <path d="M330 245 Q400 320 470 245 Q455 215 400 210 Q345 215 330 245 Z" fill="#161616"/>
+    <!-- drawcords -->
+    <path d="M382 300 L378 400 M418 300 L422 400" stroke="#2c2c2c" stroke-width="4" stroke-linecap="round"/>
+    <!-- pocket -->
+    <path d="M320 560 L480 560 L470 640 L330 640 Z" fill="none" stroke="#262626" stroke-width="3"/>
+    <!-- hem -->
+    <rect x="262" y="666" width="276" height="26" fill="#181818"/>
+  </g>
+  <rect width="800" height="1000" filter="url(#grain)"/>
+  <g fill="#111111" font-family="Arial, Helvetica, sans-serif" letter-spacing="4">
+    <text x="46" y="70" font-size="16" font-weight="700">NOIR®</text>
+    <text x="46" y="948" font-size="14">HEAVYWEIGHT HOODIE — 001</text>
+    <text x="754" y="948" font-size="14" text-anchor="end">AW26</text>
+  </g>
+</svg>
