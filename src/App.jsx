@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -35,6 +35,9 @@ import CategoryPage from './pages/CategoryPage'
 import { formatPrice } from './utils/currency'
 
 gsap.registerPlugin(ScrollTrigger)
+
+const EASE_SILK = [0.22, 1, 0.36, 1]
+const EASE_VEIL = [0.76, 0, 0.24, 1]
 
 function LetterReveal({ text, className = '', hero = false }) {
   return (
@@ -292,7 +295,8 @@ function App() {
     if (prefersReducedMotion) return undefined
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.25,
+      wheelMultiplier: 0.9,
       smoothWheel: true,
       syncTouch: false,
     })
@@ -317,12 +321,12 @@ function App() {
       revealItems.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0, y: prefersReducedMotion ? 0 : 30 },
+          { opacity: 0, y: prefersReducedMotion ? 0 : 34 },
           {
             opacity: 1,
             y: 0,
-            duration: prefersReducedMotion ? 0 : 1,
-            ease: 'power3.out',
+            duration: prefersReducedMotion ? 0 : 1.4,
+            ease: 'expo.out',
             scrollTrigger: {
               trigger: item,
               start: 'top 88%',
@@ -343,14 +347,14 @@ function App() {
         if (group.hasAttribute('data-letter-hero')) {
           gsap.fromTo(
             letters,
-            { opacity: 0, yPercent: 105, filter: 'blur(10px)' },
+            { opacity: 0, yPercent: 112, filter: 'blur(12px)' },
             {
               opacity: 1,
               yPercent: 0,
               filter: 'blur(0px)',
-              duration: 0.88,
-              ease: 'power4.out',
-              stagger: 0.035,
+              duration: 1.12,
+              ease: 'expo.out',
+              stagger: 0.04,
               delay: 0.16,
             },
           )
@@ -360,39 +364,61 @@ function App() {
         const letterTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: group,
-            start: 'top 88%',
-            end: 'bottom 26%',
-            scrub: 0.7,
+            start: 'top 86%',
+            end: 'bottom 32%',
+            scrub: 1.1,
           },
         })
         letterTimeline
           .fromTo(
             letters,
-            { opacity: 0, yPercent: 105, filter: 'blur(9px)' },
+            { opacity: 0, yPercent: 92, filter: 'blur(7px)' },
             {
               opacity: 1,
               yPercent: 0,
               filter: 'blur(0px)',
               ease: 'power3.out',
-              stagger: 0.028,
-              duration: 0.72,
+              stagger: 0.03,
+              duration: 0.9,
             },
           )
           .to(
             letters,
             {
               opacity: 0.7,
-              yPercent: -10,
-              filter: 'blur(2px)',
+              yPercent: -8,
+              filter: 'blur(3px)',
               ease: 'power2.inOut',
               stagger: 0.018,
-              duration: 0.42,
+              duration: 0.55,
             },
-            '+=0.24',
+            '+=0.28',
           )
       })
 
       if (!prefersReducedMotion) {
+        gsap.fromTo(
+          '.hero-image',
+          { scale: 1.14 },
+          {
+            scale: 1.04,
+            duration: 2.8,
+            ease: 'expo.out',
+            force3D: true,
+          },
+        )
+        gsap.fromTo(
+          ['.hero-kicker', '.hero-pretitle', '.hero-aside', '.hero-bottom', '.hero-scroll'],
+          { opacity: 0, y: 22 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.15,
+            ease: 'expo.out',
+            stagger: 0.08,
+            delay: 0.45,
+          },
+        )
         gsap.to('.hero-image', {
           yPercent: 11,
           ease: 'none',
@@ -400,7 +426,7 @@ function App() {
             trigger: '.hero',
             start: 'top top',
             end: 'bottom top',
-            scrub: true,
+            scrub: 0.5,
           },
         })
         gsap.to('.hero-title-line', {
@@ -411,7 +437,7 @@ function App() {
             trigger: '.hero',
             start: 'top top',
             end: 'bottom top',
-            scrub: true,
+            scrub: 0.6,
           },
         })
       }
@@ -422,7 +448,7 @@ function App() {
         scrollTrigger: {
           start: 'top top',
           end: 'max',
-          scrub: 0.2,
+          scrub: 0.3,
         },
       })
     })
@@ -516,22 +542,36 @@ function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app">
       <AnimatePresence>
         {isLoading && (
           <motion.div
             className="preloader"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ opacity: 0, scale: 1.012 }}
+            transition={{ duration: 0.95, ease: EASE_VEIL }}
           >
             <div className="preloader-top">
               <span>NU / 001</span>
               <span>Studio release — 2026</span>
             </div>
             <div className="preloader-center">
-              <div className="preloader-mark">NOIR UNIT</div>
-              <p>Beyond the ordinary.</p>
+              <motion.div
+                className="preloader-mark"
+                initial={{ opacity: 0, y: 26, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 1.2, ease: EASE_SILK, delay: 0.08 }}
+              >
+                NOIR UNIT
+              </motion.div>
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, ease: EASE_SILK, delay: 0.36 }}
+              >
+                Beyond the ordinary.
+              </motion.p>
             </div>
             <div className="preloader-bottom">
               <div className="preloader-line">
@@ -642,10 +682,10 @@ function App() {
         {megaMenuOpen && activeMenu && !menuOpen && (
           <motion.div
             className="mega-menu"
-            initial={{ opacity: 0, y: -12, clipPath: 'inset(0 0 100% 0)' }}
+            initial={{ opacity: 0, y: -16, clipPath: 'inset(0 0 100% 0)' }}
             animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ opacity: 0, y: -8, clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.38, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ opacity: 0, y: -10, clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.42, ease: EASE_VEIL } }}
+            transition={{ duration: 0.62, ease: EASE_SILK }}
             onMouseEnter={clearMegaClose}
             onMouseLeave={scheduleMegaClose}
           >
@@ -701,8 +741,8 @@ function App() {
             className="mobile-menu"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.5, ease: EASE_VEIL } }}
+            transition={{ duration: 0.85, ease: EASE_VEIL }}
           >
             <div className="mobile-menu-inner">
               <p className="eyebrow">Navigate / 00</p>
@@ -718,7 +758,7 @@ function App() {
                     }}
                     initial={{ opacity: 0, x: -24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.13 + index * 0.055 }}
+                    transition={{ duration: 0.8, ease: EASE_SILK, delay: 0.2 + index * 0.07 }}
                   >
                     <span>0{index + 1}</span>
                     {item.label}
@@ -1110,8 +1150,8 @@ function App() {
             className="quick-view-layer"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, transition: { duration: 0.35, ease: EASE_VEIL, delay: 0.08 } }}
+            transition={{ duration: 0.5, ease: EASE_SILK }}
           >
             <button className="quick-view-backdrop" type="button" aria-label="Close quick view" onClick={() => setQuickViewProduct(null)} />
             <motion.section
@@ -1119,10 +1159,10 @@ function App() {
               role="dialog"
               aria-modal="true"
               aria-label={`Quick view ${quickViewProduct.name}`}
-              initial={{ y: 24, opacity: 0, scale: 0.98 }}
+              initial={{ y: 46, opacity: 0, scale: 0.975 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 18, opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
+              exit={{ y: 24, opacity: 0, scale: 0.982, transition: { duration: 0.34, ease: EASE_VEIL } }}
+              transition={{ duration: 0.8, ease: EASE_SILK }}
             >
               <button className="quick-view-close" type="button" aria-label="Close quick view" onClick={() => setQuickViewProduct(null)}>
                 <X size={18} strokeWidth={1.25} />
@@ -1134,7 +1174,7 @@ function App() {
                   aria-label={`View image ${quickViewImage + 1} of ${quickViewImages.length}`}
                   onClick={() => setQuickViewImage((current) => (current + 1) % quickViewImages.length)}
                 >
-                  <img src={quickViewImages[quickViewImage]} alt={quickViewProduct.name} />
+                  <img key={quickViewImages[quickViewImage]} src={quickViewImages[quickViewImage]} alt={quickViewProduct.name} />
                 </button>
                 <button
                   type="button"
@@ -1247,10 +1287,16 @@ function App() {
             className="search-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, transition: { duration: 0.35, ease: EASE_VEIL } }}
+            transition={{ duration: 0.5, ease: EASE_SILK }}
           >
-            <div className="search-panel">
+            <motion.div
+              className="search-panel"
+              initial={{ opacity: 0, y: -24, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -14, transition: { duration: 0.3, ease: EASE_VEIL } }}
+              transition={{ duration: 0.72, ease: EASE_SILK, delay: 0.04 }}
+            >
               <div className="search-panel-top">
                 <span className="eyebrow ink-eyebrow">Search / 00</span>
                 <button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)}><X size={19} strokeWidth={1.25} /></button>
@@ -1276,21 +1322,27 @@ function App() {
                   </button>
                 )) : <p className="empty-search">No units found. Try another search.</p>}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {cartOpen && (
-          <motion.div className="cart-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            className="cart-layer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: EASE_VEIL, delay: 0.1 } }}
+            transition={{ duration: 0.55, ease: EASE_SILK }}
+          >
             <button className="drawer-backdrop" type="button" aria-label="Close bag" onClick={() => setCartOpen(false)} />
             <motion.aside
               className="cart-drawer"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+              exit={{ x: '100%', transition: { duration: 0.56, ease: EASE_VEIL } }}
+              transition={{ duration: 0.82, ease: EASE_SILK }}
               aria-label="Shopping bag"
             >
               <div className="drawer-header">
@@ -1348,8 +1400,8 @@ function App() {
             className="checkout-layer"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, transition: { duration: 0.36, ease: EASE_VEIL, delay: 0.08 } }}
+            transition={{ duration: 0.5, ease: EASE_SILK }}
           >
             <button className="drawer-backdrop" type="button" aria-label="Close checkout" onClick={() => setCheckoutOpen(false)} />
             <motion.section
@@ -1357,10 +1409,10 @@ function App() {
               role="dialog"
               aria-modal="true"
               aria-label="NOIR checkout"
-              initial={{ y: 25, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 15, opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
+              initial={{ y: 46, opacity: 0, scale: 0.978 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 24, opacity: 0, scale: 0.984, transition: { duration: 0.34, ease: EASE_VEIL } }}
+              transition={{ duration: 0.8, ease: EASE_SILK }}
             >
               <div className="checkout-header">
                 <div>
@@ -1462,6 +1514,7 @@ function App() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   )
 }
 

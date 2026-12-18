@@ -64,19 +64,19 @@ export default function CategoryPage({
 
       <section className="category-intro section-pad">
         <div>
-          <p className="eyebrow ink-eyebrow">The {page.label.toLowerCase()} edit</p>
-          <h2>Quiet forms.<br /><em>Lasting presence.</em></h2>
+          <p className="eyebrow ink-eyebrow" data-reveal>The {page.label.toLowerCase()} edit</p>
+          <h2 data-reveal>Quiet forms.<br /><em>Lasting presence.</em></h2>
         </div>
-        <p className="category-intro-copy">Designed to be lived in, kept close and returned to. Each piece is made to hold its shape in a changing wardrobe.</p>
+        <p className="category-intro-copy" data-reveal>Designed to be lived in, kept close and returned to. Each piece is made to hold its shape in a changing wardrobe.</p>
       </section>
 
       <section className="category-catalog section-pad" id="category-catalog">
         <div className="category-catalog-head">
           <div>
-            <p className="eyebrow ink-eyebrow">Browse / {page.label}</p>
-            <h2>{categoryTitle}</h2>
+            <p className="eyebrow ink-eyebrow" data-reveal>Browse / {page.label}</p>
+            <h2 data-reveal>{categoryTitle}</h2>
           </div>
-          <span>{filteredProducts.length} units</span>
+          <span data-reveal>{filteredProducts.length} units</span>
         </div>
         <div className="category-tabs" role="tablist" aria-label={`${page.label} subcategories`}>
           <button type="button" className={selectedCategory === 'all' ? 'is-active' : ''} onClick={() => setSearchParams({})}>All {page.label}</button>
@@ -151,9 +151,9 @@ export default function CategoryPage({
       </section>
 
       <section className="category-closing">
-        <p className="eyebrow">NOIR / {page.label}</p>
-        <h2>Made for the<br /><em>long view.</em></h2>
-        <Link to="/" className="text-arrow-link dark-link">Return to the house <ArrowRight size={15} strokeWidth={1.25} /></Link>
+        <p className="eyebrow" data-reveal>NOIR / {page.label}</p>
+        <h2 data-reveal>Made for the<br /><em>long view.</em></h2>
+        <Link to="/" className="text-arrow-link dark-link" data-reveal>Return to the house <ArrowRight size={15} strokeWidth={1.25} /></Link>
       </section>
     </div>
   )
